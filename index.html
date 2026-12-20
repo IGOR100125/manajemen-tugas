@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KuliahFlow — Manajemen Tugas, Jadwal & Materi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+  <div class="ambient-orbs" aria-hidden="true">
+    <span class="orb orb-1"></span>
+    <span class="orb orb-2"></span>
+    <span class="orb orb-3"></span>
+  </div>
+
+  <div class="app-shell">
+    <aside class="sidebar glass">
+      <div class="brand">
+        <div class="brand-logo">MT</div>
+        <div>
+          <h1>Manajemen Tugas</h1>
+          <p>Workspace  Akademik</p>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <button class="nav-btn active" data-tab="dashboard">Jadwal Kuliah</button>
+        <button class="nav-btn" data-tab="tugas">Daftar Tugas</button>
+        <button class="nav-btn" data-tab="materi">Penyimpanan Materi</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <small id="today-label">Memuat tanggal...</small>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <!-- TAB: DASHBOARD / JADWAL -->
+      <section id="tab-dashboard" class="tab-panel active">
+        <header class="page-header">
+          <div>
+            <h2>Jadwal Kuliah</h2>
+            <p>Jadwal hari ini otomatis disorot agar lebih mudah dipantau.</p>
+          </div>
+          <button class="btn btn-primary" onclick="openJadwalModal()">+ Tambah Jadwal</button>
+        </header>
+
+        <div class="stats-grid">
+          <div class="stat-card glass">
+            <span class="stat-label">Tugas Aktif</span>
+            <strong id="stat-aktif">0</strong>
+          </div>
+          <div class="stat-card glass">
+            <span class="stat-label">Mendekati Deadline (≤3 Hari)</span>
+            <strong id="stat-deadline" class="text-warning">0</strong>
+          </div>
+          <div class="stat-card glass">
+            <span class="stat-label">Total Materi Tersimpan</span>
+            <strong id="stat-materi" class="text-cyan">0</strong>
+          </div>
+        </div>
+
+        <div id="jadwal-grid" class="jadwal-grid"></div>
+      </section>
+
+      <!-- TAB: TUGAS -->
+      <section id="tab-tugas" class="tab-panel">
+        <header class="page-header">
+          <div>
+            <h2>Manajemen & Pengumpulan Tugas</h2>
+            <p>Kelola deadline, status pengerjaan, dan unggah file tugas kamu.</p>
+          </div>
+          <button class="btn btn-primary" onclick="openTugasModal()">+ Tambah Tugas</button>
+        </header>
+
+        <div class="toolbar glass">
+          <input type="text" id="tugas-search" placeholder="Cari nama atau deskripsi tugas..." />
+          <select id="tugas-filter-status">
+            <option value="">Semua Status</option>
+            <option value="Belum Selesai">Belum Selesai</option>
+            <option value="Sudah Dikumpulkan">Sudah Dikumpulkan</option>
+          </select>
+        </div>
+
+        <div class="table-wrap glass">
+          <table>
+            <thead>
+              <tr>
+                <th>Tugas</th>
+                <th>Tgl Pengumpulan</th>
+                <th>Deadline</th>
+                <th>Status</th>
+                <th>File</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tugas-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB: MATERI -->
+      <section id="tab-materi" class="tab-panel">
+        <header class="page-header">
+          <div>
+            <h2>Penyimpanan Materi</h2>
+            <p>Arsip modul, slide presentasi, dan catatan kuliah terpusat.</p>
+          </div>
+          <button class="btn btn-primary" onclick="openMateriModal()">+ Tambah Materi</button>
+        </header>
+
+        <div class="toolbar glass">
+          <input type="text" id="materi-search" placeholder="Cari judul materi atau mata kuliah..." />
+          <select id="materi-filter-matkul">
+            <option value="">Semua Mata Kuliah</option>
+          </select>
+        </div>
+
+        <div id="materi-grid" class="materi-grid"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL JADWAL -->
+  <div id="modal-jadwal" class="modal-backdrop">
+    <div class="modal glass">
+      <div class="modal-header">
+        <h3 id="modal-jadwal-title">Tambah Jadwal Kuliah</h3>
+        <button class="icon-close" onclick="closeModal('modal-jadwal')">&times;</button>
+      </div>
+      <form id="form-jadwal">
+        <input type="hidden" name="id" id="jadwal-id" />
+        <label>Mata Kuliah
+          <input type="text" name="mata_kuliah" id="jadwal-matkul" required />
+        </label>
+        <div class="form-row">
+          <label>Hari
+            <select name="hari" id="jadwal-hari" required>
+              <option>Senin</option><option>Selasa</option><option>Rabu</option>
+              <option>Kamis</option><option>Jumat</option><option>Sabtu</option><option>Minggu</option>
+            </select>
+          </label>
+          <label>Ruangan
+            <input type="text" name="ruangan" id="jadwal-ruangan" required />
+          </label>
+        </div>
+        <div class="form-row">
+          <label>Jam Mulai
+            <input type="time" name="jam_mulai" id="jadwal-mulai" required />
+          </label>
+          <label>Jam Selesai
+            <input type="time" name="jam_selesai" id="jadwal-selesai" required />
+          </label>
+        </div>
+        <label>Dosen Pengampu
+          <input type="text" name="dosen" id="jadwal-dosen" required />
+        </label>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" onclick="closeModal('modal-jadwal')">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL TUGAS -->
+  <div id="modal-tugas" class="modal-backdrop">
+    <div class="modal glass">
+      <div class="modal-header">
+        <h3 id="modal-tugas-title">Tambah Tugas</h3>
+        <button class="icon-close" onclick="closeModal('modal-tugas')">&times;</button>
+      </div>
+      <form id="form-tugas" enctype="multipart/form-data">
+        <input type="hidden" name="id" id="tugas-id" />
+        <label>Nama Tugas
+          <input type="text" name="nama_tugas" id="tugas-nama" required />
+        </label>
+        <label>Deskripsi Tugas
+          <textarea name="deskripsi" id="tugas-deskripsi" rows="3"></textarea>
+        </label>
+        <div class="form-row">
+          <label>Tanggal Pengumpulan
+            <input type="date" name="tgl_pengumpulan" id="tugas-tgl" />
+          </label>
+          <label>Deadline Tugas
+            <input type="datetime-local" name="deadline" id="tugas-deadline" required />
+          </label>
+        </div>
+        <div class="form-row">
+          <label>Status
+            <select name="status" id="tugas-status">
+              <option value="Belum Selesai">Belum Selesai</option>
+              <option value="Sudah Dikumpulkan">Sudah Dikumpulkan</option>
+            </select>
+          </label>
+          <label>Upload File (PDF/DOCX/ZIP/IMG, maks 10MB)
+            <input type="file" name="file" id="tugas-file" />
+          </label>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" onclick="closeModal('modal-tugas')">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL MATERI -->
+  <div id="modal-materi" class="modal-backdrop">
+    <div class="modal glass">
+      <div class="modal-header">
+        <h3 id="modal-materi-title">Tambah Materi</h3>
+        <button class="icon-close" onclick="closeModal('modal-materi')">&times;</button>
+      </div>
+      <form id="form-materi" enctype="multipart/form-data">
+        <input type="hidden" name="id" id="materi-id" />
+        <label>Judul Materi
+          <input type="text" name="judul_materi" id="materi-judul" required />
+        </label>
+        <div class="form-row">
+          <label>Mata Kuliah
+            <input type="text" name="mata_kuliah" id="materi-matkul" required />
+          </label>
+          <label>Tanggal Upload
+            <input type="date" name="tgl_upload" id="materi-tgl" required />
+          </label>
+        </div>
+        <label>Deskripsi Singkat
+          <textarea name="deskripsi" id="materi-deskripsi" rows="3"></textarea>
+        </label>
+        <label>Upload File Materi (PDF/PPTX/DOCX/ZIP, maks 15MB)
+          <input type="file" name="file" id="materi-file" />
+        </label>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" onclick="closeModal('modal-materi')">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
